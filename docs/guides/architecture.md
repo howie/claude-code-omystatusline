@@ -26,7 +26,6 @@ claude-code-omystatusline/
 │   ├── guides/               # 使用指南
 │   │   └── architecture.md   # 架構說明 (本文件)
 │   ├── features/             # 功能文檔
-│   │   ├── audio-notifications/
 │   │   └── limitation-warning/
 │   ├── examples/             # 使用範例
 │   └── images/               # 圖片資源

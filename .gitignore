@@ -50,7 +50,6 @@ statusline-go
 /statusline-go
 /statusline
 
-/voice-reminder
 tmp/
 output/
 .pr-review/

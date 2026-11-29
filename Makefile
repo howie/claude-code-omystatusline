@@ -5,9 +5,7 @@ INSTALL_DIR = $(HOME)/.claude/omystatusline
 CLAUDE_DIR = $(HOME)/.claude
 OUTPUT_DIR = output
 BINARY_NAME = statusline-go
-VOICE_REMINDER_BINARY = voice-reminder
 CMD_SOURCE = cmd/statusline
-VOICE_REMINDER_SOURCE = cmd/voice-reminder
 WRAPPER_SCRIPT = scripts/statusline-wrapper.sh
 BASH_SCRIPT = scripts/statusline.sh
 INSTALL_SCRIPT = scripts/install.sh
@@ -20,10 +18,10 @@ GOFLAGS = -ldflags="-s -w"
 # 並避免 macOS 上 net cgo resolver 觸發 external linking 導致 test binary 缺 LC_UUID。
 export CGO_ENABLED = 0
 
-.PHONY: all build build-voice-reminder install install-simple uninstall clean test lint fmt install-hooks uninstall-hooks help
+.PHONY: all build install install-simple uninstall clean test lint fmt install-hooks uninstall-hooks help
 
 # 預設目標
-all: build build-voice-reminder
+all: build
 
 # 編譯 Go binary
 build:
@@ -32,18 +30,11 @@ build:
 	@go build $(GOFLAGS) -o $(OUTPUT_DIR)/$(BINARY_NAME) ./$(CMD_SOURCE)
 	@echo "編譯完成: $(OUTPUT_DIR)/$(BINARY_NAME)"
 
-# 編譯 voice-reminder binary
-build-voice-reminder:
-	@echo "正在編譯 $(VOICE_REMINDER_BINARY)..."
-	@mkdir -p $(OUTPUT_DIR)
-	@go build $(GOFLAGS) -o $(OUTPUT_DIR)/$(VOICE_REMINDER_BINARY) ./$(VOICE_REMINDER_SOURCE)
-	@echo "編譯完成: $(OUTPUT_DIR)/$(VOICE_REMINDER_BINARY)"
-
 # 互動式安裝（推薦）
 install: all
 	@./$(INSTALL_SCRIPT)
 
-# 簡單安裝（不含音訊提醒）
+# 簡單安裝（不經互動式設定）
 install-simple: build
 	@echo "正在安裝到 $(INSTALL_DIR)..."
 	@mkdir -p $(INSTALL_DIR)/bin
@@ -60,9 +51,8 @@ install-simple: build
 	@echo "  - $(INSTALL_DIR)/bin/statusline-wrapper.sh"
 	@echo "  - $(INSTALL_DIR)/scripts/statusline.sh"
 	@echo ""
-	@echo "提示：使用 'make install' 進行互動式安裝，可設定音訊提醒功能"
 
-# 卸載
+# 卸載（含清理舊版安裝過的 voice-reminder 殘留）
 uninstall:
 	@echo "正在卸載 Claude Code omystatusline..."
 	@echo ""

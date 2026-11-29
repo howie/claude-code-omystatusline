@@ -99,7 +99,6 @@ All the information you need, updated with every interaction.
 - ✅ **Terminal Detection**: Auto-detects True Color / 256-color / ASCII capabilities
 - ✅ **Auto-Truncation**: Status line truncates to fit terminal width
 - ✅ **Performance**: Concurrent goroutines for sub-100ms status updates
-- 🔔 **Audio Notifications**: Play sounds when work needs attention (optional feature) - [Setup Guide](docs/features/audio-notifications/README.md)
 - 📁 **Modular Architecture**: Clean separation of concerns with pkg/ for reusable packages
 
 ## Configuration
@@ -145,7 +144,7 @@ After installation, customize the display by editing `~/.claude/omystatusline/co
 
 ### Interactive Install (Recommended)
 
-The easiest way to install with optional audio notifications:
+The easiest way to install:
 
 ```bash
 make install
@@ -153,17 +152,13 @@ make install
 
 This will start an interactive installer with:
 - 🌏 **Language Selection**: Choose English or 繁體中文 (default: English)
-- ✅ **Audio Notifications**: Optional installation with three modes
-  - 🔊 System default sounds (recommended)
-  - 🎵 Custom audio file
-  - 🗣️ Text-to-speech (TTS)
 - ⚙️ **Auto Configuration**: Automatically sets up `~/.claude/settings.json`
 
 The installer provides a friendly CLI experience in your preferred language.
 
 ### Simple Install (Status Line Only)
 
-If you only want the status line without audio notifications:
+To skip the interactive installer:
 
 ```bash
 make install-simple
@@ -215,29 +210,7 @@ After installation, files are organized in `~/.claude/omystatusline/`:
 │   │   ├── statusline-go             # Status line binary
 │   │   └── statusline-wrapper.sh     # Wrapper script
 │   ├── scripts/                      # Helper scripts
-│   │   ├── statusline.sh            # Bash implementation
-│   │   └── play-notification.sh      # Audio notification script (optional)
-│   └── plugins/                      # Plugin directory
-│       └── voice-reminder/           # Voice reminder plugin
-│           ├── bin/
-│           │   └── voice-reminder    # Plugin binary
-│           ├── config/
-│           │   └── voice-reminder-config.json
-│           ├── scripts/
-│           │   ├── toggle-voice-reminder.sh
-│           │   └── test-voice-reminder.sh
-│           ├── data/                 # Runtime data
-│           │   ├── voice-reminder-enabled
-│           │   ├── voice-reminder-stats.json
-│           │   └── voice-reminder-debug.log
-│           └── commands/             # Slash command definitions
-│               ├── voice-reminder-on.md
-│               ├── voice-reminder-off.md
-│               ├── voice-reminder-stats.md
-│               └── voice-reminder-test.md
-├── commands/                         # Symlinks to plugin commands
-│   ├── voice-reminder-on.md -> ../omystatusline/plugins/voice-reminder/commands/voice-reminder-on.md
-│   └── ... (other command symlinks)
+│   │   └── statusline.sh            # Bash implementation
 └── settings.json                     # Claude Code configuration (v2.0.25+)
 ```
 
@@ -375,7 +348,6 @@ Apache License 2.0 - customize freely!
 - ✅ **終端偵測**：自動偵測 True Color / 256 色 / ASCII 能力
 - ✅ **自動截斷**：狀態列自動截斷以符合終端寬度
 - ✅ **效能**：並行 goroutine 讓狀態更新在 100ms 內完成
-- 🔔 **聲音提醒**：當工作需要介入時播放提示音（選用功能）- [設定指南](docs/features/audio-notifications/README.md)
 
 ## 配置
 
@@ -428,10 +400,6 @@ make install
 
 這會啟動互動式安裝程式，提供：
 - 🌏 **語系選擇**：可選擇 English 或繁體中文（預設：English）
-- ✅ **音訊提醒**：可選擇安裝，提供三種模式
-  - 🔊 系統預設音效（推薦）
-  - 🎵 自訂音訊檔案
-  - 🗣️ 語音播報（TTS）
 - ⚙️ **自動設定**：自動設定 `~/.claude/settings.json`
 
 安裝程式提供友善的 CLI 介面，支援你偏好的語言。
@@ -489,29 +457,7 @@ per-agent 的 model／context 資料需要 Claude Code v2.1.205+；較舊版本�
 │   │   ├── statusline-go             # 狀態列 binary
 │   │   └── statusline-wrapper.sh     # Wrapper 腳本
 │   ├── scripts/                      # 輔助腳本
-│   │   ├── statusline.sh            # Bash 實作
-│   │   └── play-notification.sh      # 音訊提醒腳本（選用）
-│   └── plugins/                      # 插件目錄
-│       └── voice-reminder/           # 語音提醒插件
-│           ├── bin/
-│           │   └── voice-reminder    # 插件 binary
-│           ├── config/
-│           │   └── voice-reminder-config.json
-│           ├── scripts/
-│           │   ├── toggle-voice-reminder.sh
-│           │   └── test-voice-reminder.sh
-│           ├── data/                 # 運行時資料
-│           │   ├── voice-reminder-enabled
-│           │   ├── voice-reminder-stats.json
-│           │   └── voice-reminder-debug.log
-│           └── commands/             # Slash command 定義
-│               ├── voice-reminder-on.md
-│               ├── voice-reminder-off.md
-│               ├── voice-reminder-stats.md
-│               └── voice-reminder-test.md
-├── commands/                         # 指向插件 commands 的符號連結
-│   ├── voice-reminder-on.md -> ../omystatusline/plugins/voice-reminder/commands/voice-reminder-on.md
-│   └── ... (其他 command 符號連結)
+│   │   └── statusline.sh            # Bash 實作
 └── settings.json                     # Claude Code 配置 (v2.0.25+)
 ```
 

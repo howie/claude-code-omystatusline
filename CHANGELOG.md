@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Removed
+
+- remove the voice-reminder audio-notification plugin (`cmd/voice-reminder`, `pkg/voicereminder`,
+  slash commands, TTS examples, installer audio step); `make uninstall` still cleans up leftovers
+  from earlier installs
+
 ### Features
 
 - support Claude Code `subagentStatusLine` via a `--subagent` flag: renders per-subagent
