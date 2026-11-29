@@ -78,6 +78,7 @@ msg() {
                 "creating_config") echo "建立新的設定檔" ;;
                 "backup_config") echo "已備份現有設定" ;;
                 "config_statusline") echo "已設定狀態列" ;;
+                "config_merge_failed") echo "無法合併現有設定（settings.json 內容格式不符預期），已保留原檔不動；請手動加入 statusLine" ;;
 
                 # 完成摘要
                 "install_success") echo "✓ 安裝完成！" ;;
@@ -138,6 +139,7 @@ msg() {
                 "creating_config") echo "Creating new configuration file" ;;
                 "backup_config") echo "Backed up existing configuration" ;;
                 "config_statusline") echo "Configured status line" ;;
+                "config_merge_failed") echo "Could not merge the existing settings (unexpected settings.json content); left it untouched. Please add statusLine manually" ;;
 
                 # Completion summary
                 "install_success") echo "✓ Installation Complete!" ;;
@@ -401,18 +403,20 @@ configure_claude_code() {
         fi
 
         if [ -n "$EXISTING_CONFIG" ] && command -v jq &> /dev/null; then
-            # 同時移除舊版安裝寫入、指向已淘汰 voice-reminder 外掛的 hooks（其他 hooks 原樣保留）
-            echo "$EXISTING_CONFIG" | jq \
+            # 同時移除舊版安裝寫入、指向已淘汰 voice-reminder 外掛的 hooks（其他內容原樣保留，
+            # 規則見 scripts/strip-legacy-voice-hooks.jq）。先寫入暫存檔，jq 成功才覆寫
+            # settings.json；失敗時原檔不動（直接 `> "$CONFIG_FILE"` 會在 jq 執行前就把它清空）。
+            MERGED_CONFIG=$(mktemp "${TMPDIR:-/tmp}/omystatusline-settings.XXXXXX")
+            if echo "$EXISTING_CONFIG" | jq \
                 --arg wrapper "$INSTALL_DIR/bin/$WRAPPER_SCRIPT" \
-                '.statusLine = {"type": "command", "command": $wrapper, "padding": 0}
-                 | if .hooks then
-                     .hooks |= (
-                       with_entries(.value |= (
-                         map(if .hooks then .hooks |= map(select((.command // "") | contains("plugins/voice-reminder/") | not)) else . end)
-                         | map(select((.hooks // [1]) | length > 0))))
-                       | with_entries(select(.value | length > 0)))
-                     | if (.hooks | length) == 0 then del(.hooks) else . end
-                   else . end' > "$CONFIG_FILE"
+                -f "scripts/strip-legacy-voice-hooks.jq" > "$MERGED_CONFIG"; then
+                cat "$MERGED_CONFIG" > "$CONFIG_FILE"
+                rm -f "$MERGED_CONFIG"
+            else
+                rm -f "$MERGED_CONFIG"
+                show_error "$(msg "config_merge_failed")"
+                exit 1
+            fi
         else
             cat > "$CONFIG_FILE" << EOF
 {
