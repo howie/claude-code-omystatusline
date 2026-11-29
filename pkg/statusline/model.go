@@ -4,7 +4,8 @@ package statusline
 type Input struct {
 	HookEventName string `json:"hook_event_name,omitempty"` // v2.0.25+ 新增
 	SessionID     string `json:"session_id"`
-	// SessionName 為 Claude Code v2.1.x+ 直接提供的 session 名稱（由 /rename 設定）。
+	// SessionName 為 Claude Code v2.1.x+ 直接提供的 session 名稱（/rename 等自訂名稱，
+	// 或 AI 產生的標題）。
 	// 存在時優先使用，免去掃描 transcript（ExtractSessionName）；worktree session 的
 	// metadata-only transcript 也能正確取得。
 	SessionName    string `json:"session_name,omitempty"`
@@ -101,7 +102,8 @@ type Input struct {
 
 // ContextWindow mirrors Claude Code's context_window object from the status line input.
 type ContextWindow struct {
-	// TotalInputTokens / TotalOutputTokens：整個 session 的累計量，僅供參考，不用於進度條。
+	// TotalInputTokens / TotalOutputTokens：目前 context 內的 token 量（取自最近一次 API 回應），
+	// 僅供參考，不用於進度條。
 	TotalInputTokens  int `json:"total_input_tokens,omitempty"`
 	TotalOutputTokens int `json:"total_output_tokens,omitempty"`
 	// ContextWindowSize is Claude Code's reported context window size. Per current docs it is the

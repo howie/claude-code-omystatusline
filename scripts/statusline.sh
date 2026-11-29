@@ -13,7 +13,7 @@ read -r MODEL SESSION_ID CURRENT_DIR CONTEXT_LIMIT TRANSCRIPT_PATH <<< $(echo "$
     .model.display_name,
     .session_id,
     .workspace.current_dir,
-    (.context_window.context_window_size // 200000),
+    (if .context_window.context_window_size == 1000000 then 1000000 else 200000 end),
     (.transcript_path // "")
 ' | tr '\\n' ' ')
 
