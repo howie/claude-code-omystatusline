@@ -216,8 +216,6 @@ After installation, files are organized in `~/.claude/omystatusline/`:
 
 **Benefits of this structure:**
 - ✅ Clear separation from Claude Code's native files
-- ✅ Plugin architecture for future extensibility
-- ✅ Maintains compatibility with Claude Code's slash command system via symlinks
 - ✅ Easy to uninstall (just remove `~/.claude/omystatusline/`)
 
 ## How It Works
@@ -392,7 +390,7 @@ Apache License 2.0 - customize freely!
 
 ### 互動式安裝（推薦）
 
-最簡單的安裝方式，可選擇性安裝音訊提醒功能：
+最簡單的安裝方式：
 
 ```bash
 make install
@@ -406,7 +404,7 @@ make install
 
 ### 簡單安裝（僅狀態列）
 
-如果你只想要狀態列功能，不需要音訊提醒：
+如果想略過互動式安裝：
 
 ```bash
 make install-simple
@@ -463,8 +461,6 @@ per-agent 的 model／context 資料需要 Claude Code v2.1.205+；較舊版本�
 
 **此結構的優點：**
 - ✅ 與 Claude Code 原生檔案清楚分離
-- ✅ 插件架構便於未來擴充
-- ✅ 透過符號連結維持與 Claude Code slash command 系統的相容性
 - ✅ 易於卸載（只需移除 `~/.claude/omystatusline/`）
 
 ## 運作原理

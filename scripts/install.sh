@@ -401,9 +401,18 @@ configure_claude_code() {
         fi
 
         if [ -n "$EXISTING_CONFIG" ] && command -v jq &> /dev/null; then
+            # 同時移除舊版安裝寫入、指向已淘汰 voice-reminder 外掛的 hooks（其他 hooks 原樣保留）
             echo "$EXISTING_CONFIG" | jq \
                 --arg wrapper "$INSTALL_DIR/bin/$WRAPPER_SCRIPT" \
-                '.statusLine = {"type": "command", "command": $wrapper, "padding": 0}' > "$CONFIG_FILE"
+                '.statusLine = {"type": "command", "command": $wrapper, "padding": 0}
+                 | if .hooks then
+                     .hooks |= (
+                       with_entries(.value |= (
+                         map(if .hooks then .hooks |= map(select((.command // "") | contains("plugins/voice-reminder/") | not)) else . end)
+                         | map(select((.hooks // [1]) | length > 0))))
+                       | with_entries(select(.value | length > 0)))
+                     | if (.hooks | length) == 0 then del(.hooks) else . end
+                   else . end' > "$CONFIG_FILE"
         else
             cat > "$CONFIG_FILE" << EOF
 {
