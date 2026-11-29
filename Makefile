@@ -128,6 +128,8 @@ clean:
 test:
 	@echo "正在執行測試..."
 	@go test -v -count=1 ./...
+	@bash scripts/test-strip-legacy-hooks.sh
+	@bash scripts/test-cleanup-legacy-plugin.sh
 	@echo "✓ 測試完成！"
 
 # 格式化程式碼

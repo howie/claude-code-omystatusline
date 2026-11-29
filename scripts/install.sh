@@ -62,9 +62,6 @@ msg() {
                 "compile_success") echo "編譯完成" ;;
                 "compile_failed") echo "編譯失敗" ;;
 
-                # 音訊提醒
-                "choose_1_3") echo "請選擇 (1-3)" ;;
-
                 # 安裝檔案
                 "creating_dir") echo "建立安裝目錄..." ;;
                 "dir_created") echo "目錄已建立" ;;
@@ -78,6 +75,7 @@ msg() {
                 "creating_config") echo "建立新的設定檔" ;;
                 "backup_config") echo "已備份現有設定" ;;
                 "config_statusline") echo "已設定狀態列" ;;
+                "legacy_cleaned") echo "已清理舊版 voice-reminder 外掛（目錄與 slash command 連結）" ;;
                 "config_merge_failed") echo "無法合併現有設定（settings.json 內容格式不符預期），已保留原檔不動；請手動加入 statusLine" ;;
 
                 # 完成摘要
@@ -124,8 +122,6 @@ msg() {
                 "compile_success") echo "Compilation completed" ;;
                 "compile_failed") echo "Compilation failed" ;;
 
-                "choose_1_3") echo "Choose (1-3)" ;;
-
                 # Installing files
                 "creating_dir") echo "Creating installation directory..." ;;
                 "dir_created") echo "Directory created" ;;
@@ -139,6 +135,7 @@ msg() {
                 "creating_config") echo "Creating new configuration file" ;;
                 "backup_config") echo "Backed up existing configuration" ;;
                 "config_statusline") echo "Configured status line" ;;
+                "legacy_cleaned") echo "Removed the legacy voice-reminder plugin (directory and slash command links)" ;;
                 "config_merge_failed") echo "Could not merge the existing settings (unexpected settings.json content); left it untouched. Please add statusLine manually" ;;
 
                 # Completion summary
@@ -214,29 +211,6 @@ ask_yes_no() {
     fi
 
     [ "$response" = "y" ] || [ "$response" = "yes" ]
-}
-
-# 選擇選項
-ask_choice() {
-    local question="$1"
-    shift
-    local options=("$@")
-    local choice
-
-    echo -e "${CYAN}?${NC} $question"
-    for i in "${!options[@]}"; do
-        echo "  $((i+1)). ${options[$i]}"
-    done
-    echo -ne "${CYAN}$(msg "choose_1_3")${NC}: "
-
-    read -r choice
-
-    # 驗證輸入
-    if [[ "$choice" =~ ^[0-9]+$ ]] && [ "$choice" -ge 1 ] && [ "$choice" -le "${#options[@]}" ]; then
-        return $((choice - 1))
-    else
-        return 255
-    fi
 }
 
 # ============================================================================
@@ -328,9 +302,32 @@ compile_binary() {
         exit 1
     fi
 
-
     echo ""
     sleep 1
+}
+
+# 清理舊版安裝留下的 voice-reminder 外掛（目錄與 slash command 符號連結）。
+# 只刪「指向本專案 plugins/voice-reminder/ 的符號連結」；使用者自己放的同名檔案不動。
+# 有清理到東西才回傳 0。
+cleanup_legacy_voice_reminder() {
+    local removed=1 link target
+    for link in "$CLAUDE_DIR"/commands/voice-reminder-*.md; do
+        [ -L "$link" ] || continue
+        target=$(readlink "$link")
+        case "$target" in
+            *omystatusline/plugins/voice-reminder/*)
+                rm -f "$link"
+                removed=0
+                ;;
+        esac
+    done
+    if [ -d "$INSTALL_DIR/plugins/voice-reminder" ]; then
+        rm -rf "$INSTALL_DIR/plugins/voice-reminder"
+        removed=0
+    fi
+    # plugins/ 若因此變空就一併移除；裡面還有別的東西則保留
+    rmdir "$INSTALL_DIR/plugins" 2> /dev/null || true
+    return "$removed"
 }
 
 # 安裝檔案
@@ -343,7 +340,6 @@ install_files() {
     show_info "$(msg "creating_dir")"
     mkdir -p "$INSTALL_DIR/bin"
     mkdir -p "$INSTALL_DIR/scripts"
-    mkdir -p "$CLAUDE_DIR/commands"
     show_progress "$(msg "dir_created")"
 
     # 複製 statusline 主要檔案
@@ -357,6 +353,10 @@ install_files() {
     chmod +x "$INSTALL_DIR/scripts/$BASH_SCRIPT"
 
     show_progress "$(msg "files_installed")"
+
+    if cleanup_legacy_voice_reminder; then
+        show_progress "$(msg "legacy_cleaned")"
+    fi
 
     echo ""
     show_progress "$(msg "install_complete")"
@@ -450,7 +450,6 @@ show_summary() {
     echo "  ✓ $INSTALL_DIR/bin/$WRAPPER_SCRIPT"
     echo "  ✓ $INSTALL_DIR/scripts/$BASH_SCRIPT"
 
-
     echo ""
     echo -e "${BLUE}$(msg "config_location")${NC}"
     echo "  ✓ $CLAUDE_DIR/settings.json"
@@ -459,7 +458,6 @@ show_summary() {
     echo -e "${YELLOW}$(msg "next_steps")${NC}"
     echo "  $(msg "next_1")"
     echo "  $(msg "next_2")"
-
 
     echo ""
     echo -e "${CYAN}$(msg "more_info")${NC}"
