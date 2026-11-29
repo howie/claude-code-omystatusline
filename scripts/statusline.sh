@@ -9,10 +9,11 @@ GIT_CACHE="$CACHE_DIR/git_branch"
 mkdir -p "$CACHE_DIR"
 
 # 基本資訊提取 - 使用單一 jq 調用
-read -r MODEL SESSION_ID CURRENT_DIR TRANSCRIPT_PATH <<< $(echo "$input" | jq -r '
+read -r MODEL SESSION_ID CURRENT_DIR CONTEXT_LIMIT TRANSCRIPT_PATH <<< $(echo "$input" | jq -r '
     .model.display_name,
     .session_id,
     .workspace.current_dir,
+    (.context_window.context_window_size // 200000),
     (.transcript_path // "")
 ' | tr '\\n' ' ')
 
@@ -354,7 +355,7 @@ if [ -n "$TRANSCRIPT_PATH" ] && [ "$TRANSCRIPT_PATH" != "null" ] && [ "$TRANSCRI
 
     if [ -n "$CONTEXT_LENGTH" ] && [ "$CONTEXT_LENGTH" != "0" ]; then
         # 使用 bash 內建運算計算百分比
-        CONTEXT_PERCENTAGE=$((CONTEXT_LENGTH * 100 / 200000))
+        CONTEXT_PERCENTAGE=$((CONTEXT_LENGTH * 100 / CONTEXT_LIMIT))
 
         # 限制百分比最大為 100%
         [ "$CONTEXT_PERCENTAGE" -gt 100 ] && CONTEXT_PERCENTAGE=100

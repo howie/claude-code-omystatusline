@@ -56,3 +56,17 @@ func TestFormatAutocompact(t *testing.T) {
 		return
 	}
 }
+
+// 現行 transcript 格式：壓縮事件是 system/compact_boundary，緊接一行 isCompactSummary 的
+// user 訊息；一次壓縮只能算一次。
+func TestDetectAutocompactCompactBoundary(t *testing.T) {
+	lines := []transcript.Line{
+		{Parsed: map[string]interface{}{"type": "system", "subtype": "compact_boundary"}},
+		{Parsed: map[string]interface{}{"type": "user", "isCompactSummary": true}},
+		{Parsed: map[string]interface{}{"type": "system", "subtype": "other"}},
+	}
+	result := DetectAutocompact(lines)
+	if !result.Detected || result.Count != 1 {
+		t.Fatalf("got detected=%v count=%d, want true/1", result.Detected, result.Count)
+	}
+}

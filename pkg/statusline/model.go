@@ -67,6 +67,8 @@ type Input struct {
 		Number      int    `json:"number,omitempty"`
 		URL         string `json:"url,omitempty"`
 		ReviewState string `json:"review_state,omitempty"`
+		// Kind 為 "mr" 時代表 GitLab merge request（v2.1.234+）；GitHub PR 不提供。
+		Kind string `json:"kind,omitempty"`
 	} `json:"pr,omitempty"`
 	Worktree struct {
 		Name string `json:"name,omitempty"`
@@ -112,8 +114,9 @@ type ContextWindow struct {
 	CurrentUsage      ContextUsage `json:"current_usage,omitempty"`
 	// UsedPercentage / RemainingPercentage：由 Claude Code 計算，僅供參考。
 	// 進度條使用 BuildFromTokens 自行計算，保持與 bar 渲染邏輯一致。
-	UsedPercentage      int `json:"used_percentage,omitempty"`
-	RemainingPercentage int `json:"remaining_percentage,omitempty"`
+	// 用 float64：收到小數時若型別是 int，整份 payload 會 decode 失敗。
+	UsedPercentage      float64 `json:"used_percentage,omitempty"`
+	RemainingPercentage float64 `json:"remaining_percentage,omitempty"`
 }
 
 // ContextUsage holds per-API-call token counts from Claude Code's context_window.current_usage.

@@ -176,7 +176,7 @@ func TestInputContextWindowParsing(t *testing.T) {
 		t.Errorf("ContextWindowSize = %d, want 1000000", cw.ContextWindowSize)
 	}
 	if cw.UsedPercentage != 8 {
-		t.Errorf("UsedPercentage = %d, want 8", cw.UsedPercentage)
+		t.Errorf("UsedPercentage = %v, want 8", cw.UsedPercentage)
 	}
 	if cw.CurrentUsage.CacheReadInputTokens != 2000 {
 		t.Errorf("CurrentUsage.CacheReadInputTokens = %d, want 2000", cw.CurrentUsage.CacheReadInputTokens)
@@ -207,5 +207,14 @@ func TestInputSessionNameParsing(t *testing.T) {
 	}
 	if empty.SessionName != "" {
 		t.Errorf("missing session_name should be empty, got %q", empty.SessionName)
+	}
+}
+
+// used_percentage 可能是小數；型別不符會讓整份 payload decode 失敗、狀態列整條消失。
+func TestInputDecimalContextPercentage(t *testing.T) {
+	var in Input
+	raw := `{"context_window":{"used_percentage":8.5,"remaining_percentage":91.5}}`
+	if err := json.Unmarshal([]byte(raw), &in); err != nil {
+		t.Fatalf("unmarshal: %v", err)
 	}
 }

@@ -3,8 +3,11 @@ package transcript
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
+	"io"
 	"math"
 	"os"
+	"strings"
 )
 
 // Line 代表 transcript 中的一行
@@ -25,18 +28,21 @@ func ReadTail(path string, n int) ([]Line, error) {
 	}
 	defer func() { _ = file.Close() }()
 
-	// 使用 1MB buffer 處理長 JSON 行
-	const maxScanTokenSize = 1024 * 1024
-	scanner := bufio.NewScanner(file)
-	buf := make([]byte, 0, maxScanTokenSize)
-	scanner.Buffer(buf, maxScanTokenSize)
-
+	// 不用 bufio.Scanner：任一行超過其上限就整份讀取失敗，而大型 tool result 與
+	// api-request-blob 行可超過 1 MiB。
+	reader := bufio.NewReader(file)
 	var allLines []string
-	for scanner.Scan() {
-		allLines = append(allLines, scanner.Text())
-	}
-	if err := scanner.Err(); err != nil {
-		return nil, err
+	for {
+		line, err := reader.ReadString('\n')
+		if err != nil && !errors.Is(err, io.EOF) {
+			return nil, err
+		}
+		if line != "" {
+			allLines = append(allLines, strings.TrimSuffix(strings.TrimSuffix(line, "\n"), "\r"))
+		}
+		if err != nil {
+			break
+		}
 	}
 
 	start := len(allLines) - n

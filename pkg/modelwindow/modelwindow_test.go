@@ -14,9 +14,16 @@ func TestInfer(t *testing.T) {
 		// Explicit [1m] marker wins over everything, confident.
 		{"opus-1m-marker", "claude-opus-4-8[1m]", Window1M, true},
 		{"sonnet-1m-marker-uppercase", "claude-sonnet-4-5[1M]", Window1M, true},
-		// Haiku is always 200K, confident.
+		// Haiku follows the version rule: 4.5 and older are 200K, 5.5 is 1M.
 		{"haiku", "claude-haiku-4-5", Window200K, true},
 		{"haiku-dated", "claude-haiku-4-5-20251001", Window200K, true},
+		{"haiku-35-legacy-order", "claude-3-5-haiku-20241022", Window200K, true},
+		{"haiku-55-1m", "claude-haiku-5-5", Window1M, true},
+		{"haiku-55-bedrock", "anthropic.claude-haiku-5-5", Window1M, true},
+		// Gateway dotted spelling and Vertex @date suffix must parse like dashed IDs.
+		{"opus-dotted", "claude-opus-4.8", Window1M, true},
+		{"opus-vertex-date", "claude-opus-4-8@20260101", Window1M, true},
+		{"haiku-45-vertex-date", "claude-haiku-4-5@20251001", Window200K, true},
 		// Known families by version, confident either way.
 		{"sonnet-46-1m", "claude-sonnet-4-6", Window1M, true},
 		{"sonnet-45-200k", "claude-sonnet-4-5", Window200K, true},

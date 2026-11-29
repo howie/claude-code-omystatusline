@@ -291,7 +291,7 @@ func TestContextWindowForModel(t *testing.T) {
 		modelID string
 		want    int
 	}{
-		// Haiku: 200K（官方規格，不變）
+		// Haiku 4.5: 200K（官方規格；5.5 起為 1M，見 pkg/modelwindow 測試）
 		{"haiku-base", "claude-haiku-4-5", 200_000},
 		{"haiku-dated-suffix", "claude-haiku-4-5-20251001", 200_000},
 		{"haiku-uppercase", "Claude-Haiku-4-5", 200_000},

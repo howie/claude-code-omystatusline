@@ -368,14 +368,18 @@ func prReviewGlyph(reviewState string) (string, string) {
 // url != "" 且 hyperlink 為真時，以 OSC 8 包裹文字成可點連結；
 // hyperlink 為假（如 ASCII 終端）時降級為純文字。
 // sep 為前導分隔符（例如 " | "）。
-func FormatPRBadge(number int, url, reviewState, sep string, hyperlink bool) string {
+func FormatPRBadge(number int, kind, url, reviewState, sep string, hyperlink bool) string {
 	if number <= 0 {
 		return ""
 	}
 	glyph, glyphColor := prReviewGlyph(reviewState)
 
-	// 連結文字核心：PR #N 以 dim 顯示，狀態 glyph 以其狀態色顯示。
-	text := fmt.Sprintf("%sPR #%d%s", ColorDim, number, ColorReset)
+	label := "PR #"
+	if kind == "mr" {
+		label = "MR !"
+	}
+	// 連結文字核心：PR #N／MR !N 以 dim 顯示，狀態 glyph 以其狀態色顯示。
+	text := fmt.Sprintf("%s%s%d%s", ColorDim, label, number, ColorReset)
 	if glyph != "" {
 		text += fmt.Sprintf(" %s%s%s", glyphColor, glyph, ColorReset)
 	}

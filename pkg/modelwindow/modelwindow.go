@@ -29,8 +29,7 @@ const (
 //
 // Rules (an explicit "[1m]" marker wins over family/version inference):
 //   - "[1m]" in the ID              -> 1M, confident
-//   - Haiku                         -> 200K, confident
-//   - Sonnet/Opus/Fable            -> 1M if major>=5 or 4.6+, else 200K; confident
+//   - Haiku/Sonnet/Opus/Fable      -> 1M if major>=5 or 4.6+, else 200K; confident
 //   - Unknown family, version>=1M  -> 1M, confident
 //   - Unknown family, guessed      -> 200K, NOT confident
 //   - Empty                         -> 200K, NOT confident
@@ -43,9 +42,8 @@ func Infer(modelID string) (size int, confident bool) {
 		return Window1M, true
 	}
 	switch {
-	case strings.Contains(id, "haiku"):
-		return Window200K, true
-	case strings.Contains(id, "sonnet"), strings.Contains(id, "opus"), strings.Contains(id, "fable"):
+	case strings.Contains(id, "haiku"), strings.Contains(id, "sonnet"),
+		strings.Contains(id, "opus"), strings.Contains(id, "fable"):
 		if is1M(id) {
 			return Window1M, true
 		}
@@ -73,8 +71,10 @@ func is1M(id string) bool {
 // date suffixes like 20250514). Failing that, it falls back to the last standalone
 // small integer as {major}.0 (e.g. claude-fable-5 -> (5, 0)). Returns (-1, -1) when
 // nothing parseable is found. The input is expected to already be lowercased.
+// "." (gateway spelling, claude-opus-4.8) and "@" (Vertex date suffix) separate
+// parts the same way "-" does.
 func version(id string) (int, int) {
-	parts := strings.Split(id, "-")
+	parts := strings.FieldsFunc(id, func(r rune) bool { return r == '-' || r == '.' || r == '@' })
 	for i := len(parts) - 1; i >= 1; i-- {
 		minor, err1 := strconv.Atoi(parts[i])
 		major, err2 := strconv.Atoi(parts[i-1])

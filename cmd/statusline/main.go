@@ -412,7 +412,7 @@ func main() {
 	prDisplay := ""
 	if cfg.Sections.PR {
 		prDisplay = statusline.FormatPRBadge(
-			input.PR.Number, prURL(input), input.PR.ReviewState, sep.Divider,
+			input.PR.Number, input.PR.Kind, prURL(input), input.PR.ReviewState, sep.Divider,
 			context.RenderMode != terminal.ModeASCII)
 	}
 
