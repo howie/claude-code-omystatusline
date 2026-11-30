@@ -291,15 +291,16 @@ func TestContextWindowForModel(t *testing.T) {
 		modelID string
 		want    int
 	}{
-		// Haiku: 200K（官方規格，不變）
+		// Haiku 4.5: 200K（官方規格；5.5 起為 1M，見 pkg/modelwindow 測試）
 		{"haiku-base", "claude-haiku-4-5", 200_000},
 		{"haiku-dated-suffix", "claude-haiku-4-5-20251001", 200_000},
 		{"haiku-uppercase", "Claude-Haiku-4-5", 200_000},
+		{"haiku-55", "claude-haiku-5-5", 1_000_000},
 		// Sonnet 4.6+: 1M（官方規格，minor >= 6）
 		{"sonnet-46", "claude-sonnet-4-6", 1_000_000},
 		{"sonnet-uppercase", "CLAUDE-SONNET-4-6", 1_000_000},
 		{"sonnet-47-future", "claude-sonnet-4-7", 1_000_000},
-		// Sonnet 5：現預設模型，真實 ID 無 minor（claudeModelVersion → (5,0)），major >= 5 → 1M
+		// Sonnet 5：現預設模型，真實 ID 無 minor（modelwindow 解析為 (5,0)），major >= 5 → 1M
 		{"sonnet-5-default", "claude-sonnet-5", 1_000_000},
 		{"sonnet-5-dated", "claude-sonnet-5-20260101", 1_000_000},
 		// Sonnet 5.x：未來大版本，major >= 5 → 1M
@@ -340,5 +341,17 @@ func TestContextWindowForModel(t *testing.T) {
 				t.Errorf("contextWindowForModel(%q) = %d, want %d", tc.modelID, got, tc.want)
 			}
 		})
+	}
+}
+
+// prBadge 必須把 payload 的 pr.kind 轉交給徽章格式化。
+func TestPRBadgeForwardsKind(t *testing.T) {
+	var input statusline.Input
+	input.PR.Number = 12
+	input.PR.Kind = "mr"
+
+	got := prBadge(input, " | ", false)
+	if !strings.Contains(got, "MR !12") {
+		t.Errorf("prBadge(kind=mr) = %q, want MR !12", got)
 	}
 }

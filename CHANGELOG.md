@@ -2,10 +2,20 @@
 
 ## [Unreleased]
 
+### Bug Fixes
+
+- follow Claude Code 2.1.332: Haiku 5.5 uses a 1M context window; dotted and `@date` model IDs
+  parse correctly
+- detect compactions recorded as `system`/`compact_boundary` in current transcripts
+- a transcript line over 1 MiB no longer makes the whole transcript unreadable
+- a decimal `context_window.used_percentage` no longer blanks the status line
+- show GitLab merge requests as `MR !N`
+
 ### Features
 
 - support Claude Code `subagentStatusLine` via a `--subagent` flag: renders per-subagent
-  agent-panel rows (name, status, per-agent context bar) from the distinct tasks payload (#47)
+  agent-panel rows (name, status, per-agent context bar) from the distinct tasks payload (#47);
+  note that Claude Code 2.1.323 removed this setting
 - add reusable `pkg/modelwindow` (stdlib-only model→context-window inference with a
   confidence signal) and `pkg/subagentstatus`; extract window logic out of `package main`
 - add `statusline.TruncateToWidth`, an ANSI-aware hard width clamp bounding each subagent
