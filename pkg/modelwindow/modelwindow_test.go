@@ -24,6 +24,13 @@ func TestInfer(t *testing.T) {
 		{"opus-dotted", "claude-opus-4.8", Window1M, true},
 		{"opus-vertex-date", "claude-opus-4-8@20260101", Window1M, true},
 		{"haiku-45-vertex-date", "claude-haiku-4-5@20251001", Window200K, true},
+		{"unknown-claude-family-dotted", "claude-nova-4.6", Window1M, true},
+		{"known-family-without-claude-dotted", "sonnet-4.6", Window1M, true},
+		// 非 Claude 模型的 "." 不拆版本號，否則版本規則會誤推 1M 而低報百分比。
+		{"non-claude-glm-dotted", "glm-4.6", Window200K, false},
+		{"non-claude-gpt-dotted", "gpt-5.1", Window200K, false},
+		{"non-claude-kimi-dotted", "kimi-k2.5", Window200K, false},
+		{"non-claude-qwen-dotted", "qwen3.5-coder", Window200K, false},
 		// Known families by version, confident either way.
 		{"sonnet-46-1m", "claude-sonnet-4-6", Window1M, true},
 		{"sonnet-45-200k", "claude-sonnet-4-5", Window200K, true},

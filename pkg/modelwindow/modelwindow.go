@@ -66,15 +66,28 @@ func is1M(id string) bool {
 	return major >= 5 || (major == 4 && minor >= 6)
 }
 
+// isClaudeID 判斷小寫後的模型 ID 是否屬於 Claude：含 "claude" 或已知家族名稱。
+func isClaudeID(id string) bool {
+	for _, name := range []string{"claude", "haiku", "sonnet", "opus", "fable"} {
+		if strings.Contains(id, name) {
+			return true
+		}
+	}
+	return false
+}
+
 // version parses (major, minor) from a claude-*-{major}-{minor}[-date] ID.
 // It scans from the end for the last two consecutive small integers (< 100, to skip
 // date suffixes like 20250514). Failing that, it falls back to the last standalone
 // small integer as {major}.0 (e.g. claude-fable-5 -> (5, 0)). Returns (-1, -1) when
 // nothing parseable is found. The input is expected to already be lowercased.
-// "." (gateway spelling, claude-opus-4.8) and "@" (Vertex date suffix) separate
-// parts the same way "-" does.
+// "@"（Vertex 日期後綴）和 "-" 一樣是分隔符。"."（gateway 寫法 claude-opus-4.8）
+// 只在 Claude 模型 ID 才拆分：glm-4.6 這類其他廠商的模型若拆分，會被版本規則誤推為 1M。
 func version(id string) (int, int) {
-	parts := strings.FieldsFunc(id, func(r rune) bool { return r == '-' || r == '.' || r == '@' })
+	splitDot := isClaudeID(id)
+	parts := strings.FieldsFunc(id, func(r rune) bool {
+		return r == '-' || r == '@' || (r == '.' && splitDot)
+	})
 	for i := len(parts) - 1; i >= 1; i-- {
 		minor, err1 := strconv.Atoi(parts[i])
 		major, err2 := strconv.Atoi(parts[i-1])
