@@ -51,7 +51,7 @@ The idea: *If these tools can show relevant context in every view, why can't Cla
 
 ### 📊 Token Consumption Tracking
 - **Real-time usage display**: `██████░░░░ 65% 130k`
-- **Visual progress bar** showing proximity to 200k token limit
+- **Visual progress bar** showing proximity to the model's context window limit
 - **Color-coded warnings**:
   - 🟢 Green (< 60%): Plenty of context remaining
   - 🟡 Gold (60-80%): Moderate usage
@@ -138,7 +138,7 @@ After installation, customize the display by editing `~/.claude/omystatusline/co
 - `CLAUDE_STATUSLINE_ASCII=1` — Force ASCII progress bar `[####------]`
 - `CLAUDE_STATUSLINE_POWERLINE=1` — Use Powerline separators
 - `CLAUDE_STATUSLINE_NERDFONT=1` — Use Nerd Font separators
-- `STATUSLINE_MAX_TOKENS=1000000` — Set max token limit (default: 200k)
+- `STATUSLINE_MAX_TOKENS=1000000` — Set max token limit (default: detected from the model)
 
 ## Installation
 
@@ -175,7 +175,10 @@ Then manually add to your `~/.claude/settings.json`:
 }
 ```
 
-### Subagent status line (optional)
+### Subagent status line (optional, Claude Code < 2.1.323 only)
+
+> **Claude Code 2.1.323 removed the `subagentStatusLine` setting.** Newer versions ignore
+> it and always use the default subagent rows.
 
 The same binary can also render Claude Code's **subagent status line** — the per-agent
 rows shown in the agent panel below the prompt — via the `--subagent` flag. Point the
@@ -298,7 +301,7 @@ Apache License 2.0 - customize freely!
 
 ### 📊 Token 消耗追蹤
 - **即時使用量顯示**：`██████░░░░ 65% 130k`
-- **視覺化進度條**，顯示接近 200k token 限制的程度
+- **視覺化進度條**，顯示接近模型 context window 上限的程度
 - **顏色編碼警告**：
   - 🟢 綠色（< 60%）：剩餘大量 context
   - 🟡 金色（60-80%）：中度使用
@@ -384,7 +387,7 @@ Apache License 2.0 - customize freely!
 - `CLAUDE_STATUSLINE_ASCII=1` — 強制 ASCII 進度條 `[####------]`
 - `CLAUDE_STATUSLINE_POWERLINE=1` — 使用 Powerline 分隔符
 - `CLAUDE_STATUSLINE_NERDFONT=1` — 使用 Nerd Font 分隔符
-- `STATUSLINE_MAX_TOKENS=1000000` — 設定最大 token 上限（預設：200k）
+- `STATUSLINE_MAX_TOKENS=1000000` — 設定最大 token 上限（預設：依模型偵測）
 
 ## 安裝
 
@@ -421,7 +424,9 @@ make install-simple
 }
 ```
 
-### Subagent 狀態列（選用）
+### Subagent 狀態列（選用，僅限 Claude Code < 2.1.323）
+
+> **Claude Code 2.1.323 已移除 `subagentStatusLine` 設定。** 新版會忽略它，subagent 列一律使用預設外觀。
 
 同一支 binary 也能透過 `--subagent` 旗標渲染 Claude Code 的 **subagent 狀態列**——
 即 prompt 下方 agent panel 中每個 subagent 的那一列。因為輸出為多行，建議直接指向 binary
@@ -528,7 +533,7 @@ Apache License 2.0 - 歡迎自由客製化！
 
 ### 為什麼狀態列的 token 計數與網頁版使用百分比不一致？
 
-狀態列顯示的是 **session 層級的 token 消耗**（你目前對話的 context，最多 200k tokens），而網頁介面顯示的是 **每週 API 使用限制**（你已使用的每週配額百分比）。這是兩種不同的指標：
+狀態列顯示的是 **session 層級的 token 消耗**（你目前對話的 context，上限依模型為 200k 或 1M tokens），而網頁介面顯示的是 **每週 API 使用限制**（你已使用的每週配額百分比）。這是兩種不同的指標：
 
 - **狀態列**：追蹤當前 session 的 context window 使用量（影響回應品質）
 - **網頁介面**：追蹤每週方案限制的 API 使用量（影響計費/配額）
@@ -564,7 +569,7 @@ This helps you understand when your limits will reset and plan your Claude Code 
 
 ### Why doesn't my status line token count match the web usage percentage?
 
-The status line shows **session-level token consumption** (your current conversation context, max 200k tokens), while the web interface shows **weekly API usage limits** (how much of your plan's weekly quota you've used). These are different metrics:
+The status line shows **session-level token consumption** (your current conversation context, up to 200k or 1M tokens depending on the model), while the web interface shows **weekly API usage limits** (how much of your plan's weekly quota you've used). These are different metrics:
 
 - **Status line**: Tracks context window usage in current session (important for response quality)
 - **Web interface**: Tracks API usage against your weekly plan limits (important for billing/quota)

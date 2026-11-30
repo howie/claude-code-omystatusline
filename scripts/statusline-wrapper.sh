@@ -9,7 +9,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Execute the Go statusline binary with JSON input and use printf to interpret ANSI codes
 # Set STATUSLINE_DUMP_STDIN=/tmp/statusline-stdin.json to capture the raw stdin for debugging.
 # Reads stdin once into a variable so the dump and the binary receive the same data.
-# "$@" forwards CLI args (e.g. --subagent) so this wrapper can back subagentStatusLine too.
+# "$@" forwards CLI args (e.g. --subagent) so this wrapper can back subagentStatusLine too
+# (Claude Code < 2.1.323 only; the setting was removed in 2.1.323).
 # Note: for the multi-line subagentStatusLine output, pointing subagentStatusLine directly
 # at statusline-go (bypassing this wrapper's printf %b) is recommended; see README.
 if [ -n "$STATUSLINE_DUMP_STDIN" ]; then

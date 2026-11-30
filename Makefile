@@ -130,6 +130,7 @@ test:
 	@go test -v -count=1 ./...
 	@bash scripts/test-strip-legacy-hooks.sh
 	@bash scripts/test-cleanup-legacy-plugin.sh
+	@./scripts/test-statusline-fallback.sh
 	@echo "✓ 測試完成！"
 
 # 格式化程式碼

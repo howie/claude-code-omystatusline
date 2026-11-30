@@ -107,13 +107,13 @@ Formatted status line output to stdout
   - To capture a real payload for schema verification: `STATUSLINE_DUMP_INPUT=<path>` writes the raw stdin JSON (inert unless set)
 - Model context window mapping (in `contextWindowForModel()`, `cmd/statusline/main.go`; **official Anthropic specs**):
   - ID containing `[1m]`: 1M (takes precedence over family/version rules)
-  - Haiku: 200K | Sonnet/Opus/Fable major ≥ 5 OR (major==4 AND minor ≥ 6): 1M | others: 200K
+  - Haiku/Sonnet/Opus/Fable major ≥ 5 OR (major==4 AND minor ≥ 6): 1M | others: 200K
   - Unknown non-empty families apply the same version rule (major ≥ 5 → 1M); otherwise 200K with a stderr warning | empty: `DefaultMaxTokens`
-  - Version parsed via `claudeModelVersion()`: scans from end for two consecutive small integers (< 100), ignores date suffixes; single-version IDs (e.g. `claude-fable-5`) fall back to `{major}.0`
-  - Per the 2026 official catalog, every current model is 1M **except Haiku (200K)**. The default model Sonnet 5 (`claude-sonnet-5`, no `[1m]` variant) is already covered: it parses to `(5,0)` and the `major ≥ 5` rule maps it to 1M — no special-casing needed. `claude-mythos-5` is not in the named-family switch but still resolves to 1M via the unknown-family `major ≥ 5` branch (no stderr warning).
+  - Version parsed via `version()` (`pkg/modelwindow`): splits on `-` and `@`, and on `.` only for Claude model IDs (`isClaudeID()`: contains `claude` or a known family name), scans from end for two consecutive small integers (< 100), ignores date suffixes; single-version IDs (e.g. `claude-fable-5`) fall back to `{major}.0`
+  - Per the 2026 official catalog, every current model is 1M, including Haiku 5.5; Haiku 4.5 and the 4.5-and-older Sonnet/Opus remain 200K. The default model Sonnet 5 (`claude-sonnet-5`, no `[1m]` variant) is already covered: it parses to `(5,0)` and the `major ≥ 5` rule maps it to 1M — no special-casing needed. `claude-mythos-5` is not in the named-family switch but still resolves to 1M via the unknown-family `major ≥ 5` branch (no stderr warning).
 - Generates visual progress bar (██████░░░░ format)
 - Color-coded warnings: green (<60%), gold (60-80%), red (≥80%)
-- Auto-compact: the `autocompact` section (`DetectAutocompact`) only **passively detects** compactions already recorded in the transcript (`type:"summary"`, or a system message containing `autocompact`/`context window`/`compressed`); it never triggers or predicts one. Actual auto-compact is Claude Code core behavior keyed to the model's context window, with an internal threshold that is **not** exposed in the statusline stdin JSON (no `tokens_until_autocompact` field). On a 1M window it fires only near ~900K tokens, so it rarely triggers — this is expected, not a bug. The red bar at ≥80% (≈800K on 1M) is the existing near-limit signal.
+- Auto-compact: the `autocompact` section (`DetectAutocompact`) only **passively detects** compactions already recorded in the transcript (`type:"system"` + `subtype:"compact_boundary"`, legacy `type:"summary"`, or a system message containing `autocompact`/`context window`/`compressed`); it never triggers or predicts one. Actual auto-compact is Claude Code core behavior keyed to the model's context window, with an internal threshold that is **not** exposed in the statusline stdin JSON (no `tokens_until_autocompact` field). On a 1M window it fires only near ~900K tokens, so it rarely triggers — this is expected, not a bug. The red bar at ≥80% (≈800K on 1M) is the existing near-limit signal.
 
 ### Session Module (`pkg/session/`)
 - Stores session data in `~/.claude/session-tracker/`
@@ -122,9 +122,9 @@ Formatted status line output to stdout
 - Returns formatted time like "2h45m" and session count like "[3 sessions]"
 
 ### Statusline Module (`pkg/statusline/`)
-- `builder.go`: Core formatting logic, message extraction, system message filtering. `FormatPRBadge()` renders an open-PR badge (`PR #N` + review-state glyph), wrapped in an OSC 8 hyperlink in non-ASCII terminals (gated by `cfg.Sections.PR`, priority 6 segment)
+- `builder.go`: Core formatting logic, message extraction, system message filtering. `FormatPRBadge()` renders an open-PR badge (`PR #N`, or `MR !N` when `pr.kind` is `mr`, + review-state glyph), wrapped in an OSC 8 hyperlink in non-ASCII terminals (gated by `cfg.Sections.PR`, priority 6 segment)
 - `color.go`: ANSI color constants (gold for Opus, cyan for Sonnet, pink for Haiku)
-- `model.go`: Data structures (Input, Result, ContextInfo). Input mirrors the official statusline schema, incl. `workspace.repo`, `pr.{number,url,review_state}`, nested `agent.name` (the old flat `agent_id`/`agent_type` were dead fields), `effort.level`, `thinking.enabled`, `workspace.added_dirs`. `ContextWindow` is a named type (shared with `contextWindowFromInput()`)
+- `model.go`: Data structures (Input, Result, ContextInfo). Input mirrors the official statusline schema, incl. `workspace.repo`, `pr.{number,url,review_state,kind}`, nested `agent.name` (the old flat `agent_id`/`agent_type` were dead fields), `effort.level`, `thinking.enabled`, `workspace.added_dirs`. `ContextWindow` is a named type (shared with `contextWindowFromInput()`)
 - `truncate.go`: `VisibleWidth()` skips both CSI color sequences and OSC 8 hyperlinks (URL contributes 0 width) so truncation/wrap math stays correct with PR badges
 
 ## Common Development Tasks

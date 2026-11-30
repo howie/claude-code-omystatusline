@@ -59,7 +59,7 @@ claude-code-omystatusline/
 - **職責**: Token 使用量追蹤
 - **功能**:
   - 分析 transcript 檔案提取 token 計數
-  - 計算使用百分比 (基於 200k 上限)
+  - 計算使用百分比 (依模型的 context window：200k 或 1M)
   - 生成視覺化進度條
   - 根據使用量提供顏色編碼警告
 

@@ -176,7 +176,7 @@ func TestInputContextWindowParsing(t *testing.T) {
 		t.Errorf("ContextWindowSize = %d, want 1000000", cw.ContextWindowSize)
 	}
 	if cw.UsedPercentage != 8 {
-		t.Errorf("UsedPercentage = %d, want 8", cw.UsedPercentage)
+		t.Errorf("UsedPercentage = %v, want 8", cw.UsedPercentage)
 	}
 	if cw.CurrentUsage.CacheReadInputTokens != 2000 {
 		t.Errorf("CurrentUsage.CacheReadInputTokens = %d, want 2000", cw.CurrentUsage.CacheReadInputTokens)
@@ -207,5 +207,31 @@ func TestInputSessionNameParsing(t *testing.T) {
 	}
 	if empty.SessionName != "" {
 		t.Errorf("missing session_name should be empty, got %q", empty.SessionName)
+	}
+}
+
+// used_percentage 可能是小數；型別不符會讓整份 payload decode 失敗、狀態列整條消失。
+func TestInputDecimalContextPercentage(t *testing.T) {
+	var in Input
+	raw := `{"context_window":{"used_percentage":8.5,"remaining_percentage":91.5}}`
+	if err := json.Unmarshal([]byte(raw), &in); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	if got := in.ContextWindow.UsedPercentage; got != 8.5 {
+		t.Errorf("UsedPercentage = %v, want 8.5", got)
+	}
+	if got := in.ContextWindow.RemainingPercentage; got != 91.5 {
+		t.Errorf("RemainingPercentage = %v, want 91.5", got)
+	}
+}
+
+// pr.kind 必須解析進 PR.Kind，否則 GitLab merge request 會被顯示成 PR。
+func TestInputPRKindParsing(t *testing.T) {
+	var input Input
+	if err := json.Unmarshal([]byte(`{"pr":{"number":12,"kind":"mr"}}`), &input); err != nil {
+		t.Fatalf("Unmarshal failed: %v", err)
+	}
+	if got := input.PR.Kind; got != "mr" {
+		t.Errorf("PR.Kind = %q, want mr", got)
 	}
 }

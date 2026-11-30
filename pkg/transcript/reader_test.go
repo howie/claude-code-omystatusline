@@ -95,3 +95,20 @@ func TestFilterBySession(t *testing.T) {
 		return
 	}
 }
+
+// 單行超過 1 MiB（大型 tool result、api-request-blob）不可讓整份 transcript 讀取失敗。
+func TestReadTailOversizedLine(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "big.jsonl")
+	big := `{"type":"user","pad":"` + strings.Repeat("x", 2*1024*1024) + `"}`
+	body := big + "\r\n" + `{"type":"assistant"}`
+	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	lines, err := ReadTail(path, 200)
+	if err != nil {
+		t.Fatalf("ReadTail: %v", err)
+	}
+	if len(lines) != 2 || lines[0].Parsed["type"] != "user" || lines[1].Parsed["type"] != "assistant" {
+		t.Fatalf("got %d lines, want user+assistant", len(lines))
+	}
+}

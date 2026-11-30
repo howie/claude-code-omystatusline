@@ -22,8 +22,11 @@ func DetectAutocompact(lines []transcript.Line) *AutocompactInfo {
 			continue
 		}
 
-		// 檢查 type == "summary" 表示壓縮事件
-		if msgType, ok := l.Parsed["type"].(string); ok && msgType == "summary" {
+		// 現行格式：type "system" + subtype "compact_boundary"。
+		// 舊格式：type "summary"。
+		msgType, _ := l.Parsed["type"].(string)
+		subtype, _ := l.Parsed["subtype"].(string)
+		if msgType == "summary" || (msgType == "system" && subtype == "compact_boundary") {
 			info.Detected = true
 			info.Count++
 			continue
