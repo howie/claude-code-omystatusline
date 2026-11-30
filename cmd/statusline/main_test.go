@@ -342,3 +342,15 @@ func TestContextWindowForModel(t *testing.T) {
 		})
 	}
 }
+
+// prBadge 必須把 payload 的 pr.kind 轉交給徽章格式化。
+func TestPRBadgeForwardsKind(t *testing.T) {
+	var input statusline.Input
+	input.PR.Number = 12
+	input.PR.Kind = "mr"
+
+	got := prBadge(input, " | ", false)
+	if !strings.Contains(got, "MR !12") {
+		t.Errorf("prBadge(kind=mr) = %q, want MR !12", got)
+	}
+}

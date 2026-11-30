@@ -218,3 +218,14 @@ func TestInputDecimalContextPercentage(t *testing.T) {
 		t.Fatalf("unmarshal: %v", err)
 	}
 }
+
+// pr.kind 必須解析進 PR.Kind，否則 GitLab merge request 會被顯示成 PR。
+func TestInputPRKindParsing(t *testing.T) {
+	var input Input
+	if err := json.Unmarshal([]byte(`{"pr":{"number":12,"kind":"mr"}}`), &input); err != nil {
+		t.Fatalf("Unmarshal failed: %v", err)
+	}
+	if got := input.PR.Kind; got != "mr" {
+		t.Errorf("PR.Kind = %q, want mr", got)
+	}
+}

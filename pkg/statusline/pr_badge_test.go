@@ -108,3 +108,11 @@ func TestFormatPRBadgeMergeRequest(t *testing.T) {
 		t.Errorf("FormatPRBadge(mr) = %q, want MR !12", got)
 	}
 }
+
+// kind 為非空但不是 "mr" 的值時，維持 "PR #N"。
+func TestFormatPRBadgeOtherKind(t *testing.T) {
+	got := FormatPRBadge(12, "pr", "", "pending", " | ", false)
+	if !strings.Contains(got, "PR #12") || strings.Contains(got, "MR !") {
+		t.Errorf("FormatPRBadge(pr) = %q, want PR #12", got)
+	}
+}

@@ -411,9 +411,7 @@ func main() {
 	// PR 徽章（open PR）：ASCII 終端降級為純文字，否則以 OSC 8 包成可點連結。
 	prDisplay := ""
 	if cfg.Sections.PR {
-		prDisplay = statusline.FormatPRBadge(
-			input.PR.Number, input.PR.Kind, prURL(input), input.PR.ReviewState, sep.Divider,
-			context.RenderMode != terminal.ModeASCII)
+		prDisplay = prBadge(input, sep.Divider, context.RenderMode != terminal.ModeASCII)
 	}
 
 	// 程式碼行數變化 (+N/-M)
@@ -627,6 +625,12 @@ func contextWindowFromInput(cw statusline.ContextWindow) (int, bool) {
 // independently occupy context space (mirrors usageFromLines in tracker.go).
 func contextTokensFromUsage(u statusline.ContextUsage) int {
 	return u.InputTokens + u.CacheCreationInputTokens + u.CacheReadInputTokens
+}
+
+// prBadge 把 payload 的 pr 欄位（含 kind，用來區分 PR 與 MR）轉交給徽章格式化。
+func prBadge(input statusline.Input, sep string, hyperlink bool) string {
+	return statusline.FormatPRBadge(
+		input.PR.Number, input.PR.Kind, prURL(input), input.PR.ReviewState, sep, hyperlink)
 }
 
 // prURL returns the PR URL, falling back to constructing one from workspace.repo when Claude Code
