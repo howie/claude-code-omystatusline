@@ -9,13 +9,20 @@ GIT_CACHE="$CACHE_DIR/git_branch"
 mkdir -p "$CACHE_DIR"
 
 # 基本資訊提取 - 使用單一 jq 調用
-read -r MODEL SESSION_ID CURRENT_DIR CONTEXT_LIMIT TRANSCRIPT_PATH <<< $(echo "$input" | jq -r '
+# 每個欄位一行、各自讀取：值本身可能含空白（顯示名稱、路徑），不可用空白分欄。
+{
+    IFS= read -r MODEL
+    IFS= read -r SESSION_ID
+    IFS= read -r CURRENT_DIR
+    IFS= read -r CONTEXT_LIMIT
+    IFS= read -r TRANSCRIPT_PATH
+} < <(printf '%s' "$input" | jq -r '
     .model.display_name,
     .session_id,
     .workspace.current_dir,
     (if .context_window.context_window_size == 1000000 then 1000000 else 200000 end),
     (.transcript_path // "")
-' | tr '\\n' ' ')
+')
 
 PROJECT_NAME=$(basename "$CURRENT_DIR")
 
@@ -174,24 +181,22 @@ calculate_context_usage() {
     [ ! -f "$transcript_path" ] && { echo "0"; return; }
 
     # 使用單次 tail + awk 處理，避免臨時檔案
+    # 只用 POSIX awk 語法（match 僅兩個參數），macOS awk 不支援 gawk 的第三個參數
     tail -100 "$transcript_path" 2>/dev/null | awk '
+        # 取出 "key": 後面的整數；找不到回傳 0
+        function token_count(key,    found) {
+            if (!match($0, "\"" key "\":[[:space:]]*[0-9]+")) return 0
+            found = substr($0, RSTART, RLENGTH)
+            sub(/^.*:[[:space:]]*/, "", found)
+            return found + 0
+        }
         {
             if (match($0, /"isSidechain":[[:space:]]*false/) &&
-                match($0, /"usage":[[:space:]]*\\{/)) {
+                match($0, /"usage":[[:space:]]*[{]/)) {
 
-                # 提取 usage 資料
-                input_tokens = 0
-                cache_read = 0
-                cache_creation = 0
-
-                if (match($0, /"input_tokens":[[:space:]]*([0-9]+)/, arr))
-                    input_tokens = arr[1]
-                if (match($0, /"cache_read_input_tokens":[[:space:]]*([0-9]+)/, arr))
-                    cache_read = arr[1]
-                if (match($0, /"cache_creation_input_tokens":[[:space:]]*([0-9]+)/, arr))
-                    cache_creation = arr[1]
-
-                context_length = input_tokens + cache_read + cache_creation
+                context_length = token_count("input_tokens") + \
+                    token_count("cache_read_input_tokens") + \
+                    token_count("cache_creation_input_tokens")
                 if (context_length > 0) {
                     print context_length
                     exit
@@ -214,20 +219,22 @@ extract_last_user_message() {
         /^$/ { next }
         {
             # 基本 JSON 格式檢查
-            if (!match($0, /^\\{.*\\}$/)) next
+            if (!match($0, /^[{].*[}]$/)) next
 
             # 提取關鍵欄位
             is_sidechain = match($0, /"isSidechain":[[:space:]]*true/)
-            session_match = match($0, /"sessionId":[[:space:]]*"'"'"'"$current_session_id"'"'"'"/)
+            session_match = match($0, "\"sessionId\":[[:space:]]*\"" session_id "\"")
             is_user = match($0, /"role":[[:space:]]*"user"/) && match($0, /"type":[[:space:]]*"user"/)
 
             if (!is_sidechain && session_match && is_user) {
                 # 提取訊息內容
-                if (match($0, /"content":[[:space:]]*"([^"]*)"/, arr)) {
-                    content = arr[1]
+                if (match($0, /"content":[[:space:]]*"[^"]*"/)) {
+                    content = substr($0, RSTART, RLENGTH)
+                    sub(/^"content":[[:space:]]*"/, "", content)
+                    sub(/"$/, "", content)
 
                     # 過濾無效內容
-                    if (match(content, /^[\\[\\{].*[\\]\\}]$/) ||
+                    if (match(content, /^(\[|[{]).*(\]|[}])$/) ||
                         match(content, /<(local-command-stdout|local-command-caveat|command-name|command-message|command-args)>/) ||
                         match(content, /^Caveat:/) ||
                         content == "" || content == "null") {
