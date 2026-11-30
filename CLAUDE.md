@@ -9,7 +9,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Token consumption tracking with visual progress bar
 - Session time tracking and multi-session awareness
 - Last user message for context recall
-- Optional audio notifications via the voice-reminder plugin
 
 The project uses Go 1.21+ with a modular architecture separating concerns into reusable packages in `pkg/`.
 
@@ -18,8 +17,8 @@ The project uses Go 1.21+ with a modular architecture separating concerns into r
 ### Build & Installation
 ```bash
 make build                # Compile Go binaries
-make install              # Interactive install (recommended, includes audio setup)
-make install-simple       # Simple install (status line only, no audio)
+make install              # Interactive install (recommended)
+make install-simple       # Simple install (non-interactive)
 make clean                # Remove compiled output
 ```
 
@@ -46,14 +45,12 @@ The codebase follows a clear separation of concerns:
 
 - **`cmd/`** - Application entry points
   - `cmd/statusline/` - Main status line binary (reads JSON from Claude Code via stdin)
-  - `cmd/voice-reminder/` - Voice reminder plugin binary
 
 - **`pkg/`** - Reusable packages (the core logic)
   - `pkg/git/` - Git branch detection, worktree checking, 5-second caching
   - `pkg/context/` - Token usage analysis and progress bar generation
   - `pkg/session/` - Time tracking, multi-session detection, daily accumulation
   - `pkg/statusline/` - Core formatting, color definitions, message extraction
-  - `pkg/voicereminder/` - Audio notification handling (optional plugin)
 
 - **`scripts/`** - Installation and wrapper scripts
   - `install.sh` - Interactive installer
@@ -130,13 +127,6 @@ Formatted status line output to stdout
 - `model.go`: Data structures (Input, Result, ContextInfo). Input mirrors the official statusline schema, incl. `workspace.repo`, `pr.{number,url,review_state,kind}`, nested `agent.name` (the old flat `agent_id`/`agent_type` were dead fields), `effort.level`, `thinking.enabled`, `workspace.added_dirs`. `ContextWindow` is a named type (shared with `contextWindowFromInput()`)
 - `truncate.go`: `VisibleWidth()` skips both CSI color sequences and OSC 8 hyperlinks (URL contributes 0 width) so truncation/wrap math stays correct with PR badges
 
-### Voice Reminder Plugin
-- Separate Go binary in `cmd/voice-reminder/`
-- Runs as a Claude Code hook to play audio notifications
-- Supports hook events: Notification, Stop, SubagentStop, PreToolUse, PostToolUse, SessionStart, SessionEnd
-- Can be enabled/disabled via slash commands
-- Supports system sounds, custom audio files, and text-to-speech
-
 ## Common Development Tasks
 
 ### Adding a New Information Source
@@ -174,13 +164,9 @@ After `make install`, files are organized under `~/.claude/omystatusline/`:
 ├── bin/
 │   ├── statusline-go              # Main status line binary
 │   └── statusline-wrapper.sh      # Wrapper script
-├── scripts/
-│   └── statusline.sh             # Bash fallback
-└── plugins/
-    └── voice-reminder/           # Optional plugin (if installed)
+└── scripts/
+    └── statusline.sh             # Bash fallback
 ```
-
-The project uses symlinks in `~/.claude/commands/` to integrate voice-reminder slash commands with Claude Code's native command system.
 
 ## Requirements
 

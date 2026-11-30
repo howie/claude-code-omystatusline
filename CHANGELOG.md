@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Removed
+
+- remove the voice-reminder audio-notification plugin (`cmd/voice-reminder`, `pkg/voicereminder`,
+  slash commands, TTS examples, installer audio step); `make uninstall` still cleans up leftovers
+  from earlier installs
+
+## [1.4.0] - 2026-11-30
+
 ### Bug Fixes
 
 - follow Claude Code 2.1.332: Haiku 5.5 uses a 1M context window; dotted and `@date` model IDs
