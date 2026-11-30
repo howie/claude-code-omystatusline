@@ -112,7 +112,7 @@ Formatted status line output to stdout
   - ID containing `[1m]`: 1M (takes precedence over family/version rules)
   - Haiku/Sonnet/Opus/Fable major ≥ 5 OR (major==4 AND minor ≥ 6): 1M | others: 200K
   - Unknown non-empty families apply the same version rule (major ≥ 5 → 1M); otherwise 200K with a stderr warning | empty: `DefaultMaxTokens`
-  - Version parsed via `version()` (`pkg/modelwindow`): splits on `-`, `.`, `@`, scans from end for two consecutive small integers (< 100), ignores date suffixes; single-version IDs (e.g. `claude-fable-5`) fall back to `{major}.0`
+  - Version parsed via `version()` (`pkg/modelwindow`): splits on `-` and `@`, and on `.` only for Claude model IDs (`isClaudeID()`: contains `claude` or a known family name), scans from end for two consecutive small integers (< 100), ignores date suffixes; single-version IDs (e.g. `claude-fable-5`) fall back to `{major}.0`
   - Per the 2026 official catalog, every current model is 1M, including Haiku 5.5; Haiku 4.5 and the 4.5-and-older Sonnet/Opus remain 200K. The default model Sonnet 5 (`claude-sonnet-5`, no `[1m]` variant) is already covered: it parses to `(5,0)` and the `major ≥ 5` rule maps it to 1M — no special-casing needed. `claude-mythos-5` is not in the named-family switch but still resolves to 1M via the unknown-family `major ≥ 5` branch (no stderr warning).
 - Generates visual progress bar (██████░░░░ format)
 - Color-coded warnings: green (<60%), gold (60-80%), red (≥80%)

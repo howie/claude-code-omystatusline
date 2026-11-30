@@ -23,16 +23,28 @@ export GIT_CEILING_DIRECTORIES="$TMP_ROOT"
 ESC="$(printf '\033')"
 failures=0
 
-# run_case <名稱> <context_window JSON> <預期百分比>
+# usage_row <input tokens>：產生一筆 main chain 用量紀錄
+usage_row() {
+    printf '{"isSidechain":false,"message":{"role":"assistant","usage":{"input_tokens":%d}}}\n' "$1"
+}
+
+# run_case <名稱> <context_window JSON> <預期百分比> [預期用量] [各列 input tokens...]
+# 未指定各列時，transcript 只有一筆合計 100000 tokens 的用量。
 run_case() {
-    local name="$1" window="$2" want="$3"
+    local name="$1" window="$2" want="$3" want_tokens="${4:-100k}"
     local home="$TMP_ROOT/$name"
     local work="$home/my current dir n"
     local transcript="$home/session transcript n.jsonl"
     mkdir -p "$work"
 
-    # 一筆用量合計 100000 tokens
-    printf '%s\n' '{"isSidechain":false,"message":{"role":"assistant","usage":{"input_tokens":1000,"cache_read_input_tokens":90000,"cache_creation_input_tokens":9000}}}' > "$transcript"
+    if [ "$#" -gt 4 ]; then
+        local tokens
+        for tokens in "${@:5}"; do
+            usage_row "$tokens"
+        done > "$transcript"
+    else
+        printf '%s\n' '{"isSidechain":false,"message":{"role":"assistant","usage":{"input_tokens":1000,"cache_read_input_tokens":90000,"cache_creation_input_tokens":9000}}}' > "$transcript"
+    fi
 
     local payload output
     payload=$(jq -n --arg dir "$work" --arg path "$transcript" --argjson window "$window" '{
@@ -45,7 +57,7 @@ run_case() {
     output=$(cd "$work" && printf '%s' "$payload" | HOME="$home" bash "$TARGET" 2>&1 | sed "s/${ESC}\[[0-9;]*m//g")
 
     local ok=1
-    case "$output" in *" ${want}% 100k"*) ;; *) ok=0 ;; esac
+    case "$output" in *" ${want}% ${want_tokens}"*) ;; *) ok=0 ;; esac
     case "$output" in *"Sonnet n 5]"*) ;; *) ok=0 ;; esac
     case "$output" in *"📂 my current dir n"*) ;; *) ok=0 ;; esac
     case "$output" in *"error"*) ok=0 ;; esac
@@ -63,6 +75,9 @@ run_case window-1m '{"context_window_size": 1000000}' 10
 run_case window-200k '{"context_window_size": 200000}' 50
 run_case window-untrusted '{"context_window_size": 123456}' 50
 run_case window-missing '{}' 50
+# 取最後一筆非零用量：不是第一筆，也不是最大值；尾端的零用量列不可蓋掉它。
+run_case latest-usage-grows '{"context_window_size": 200000}' 90 180k 10000 180000
+run_case latest-usage-shrinks '{"context_window_size": 200000}' 20 40k 180000 40000 0
 
 if [ "$failures" -ne 0 ]; then
     echo "[FAIL] bash fallback smoke test：$failures 個案例失敗" >&2

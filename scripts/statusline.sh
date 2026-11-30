@@ -197,13 +197,11 @@ calculate_context_usage() {
                 context_length = token_count("input_tokens") + \
                     token_count("cache_read_input_tokens") + \
                     token_count("cache_creation_input_tokens")
-                if (context_length > 0) {
-                    print context_length
-                    exit
-                }
+                # tail 由舊到新輸出：持續覆寫，最後留下最新的非零用量
+                if (context_length > 0) latest = context_length
             }
         }
-        END { if (NR == 0 || context_length == 0) print "0" }
+        END { print latest + 0 }
     '
 }
 
