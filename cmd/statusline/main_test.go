@@ -295,11 +295,12 @@ func TestContextWindowForModel(t *testing.T) {
 		{"haiku-base", "claude-haiku-4-5", 200_000},
 		{"haiku-dated-suffix", "claude-haiku-4-5-20251001", 200_000},
 		{"haiku-uppercase", "Claude-Haiku-4-5", 200_000},
+		{"haiku-55", "claude-haiku-5-5", 1_000_000},
 		// Sonnet 4.6+: 1M（官方規格，minor >= 6）
 		{"sonnet-46", "claude-sonnet-4-6", 1_000_000},
 		{"sonnet-uppercase", "CLAUDE-SONNET-4-6", 1_000_000},
 		{"sonnet-47-future", "claude-sonnet-4-7", 1_000_000},
-		// Sonnet 5：現預設模型，真實 ID 無 minor（claudeModelVersion → (5,0)），major >= 5 → 1M
+		// Sonnet 5：現預設模型，真實 ID 無 minor（modelwindow 解析為 (5,0)），major >= 5 → 1M
 		{"sonnet-5-default", "claude-sonnet-5", 1_000_000},
 		{"sonnet-5-dated", "claude-sonnet-5-20260101", 1_000_000},
 		// Sonnet 5.x：未來大版本，major >= 5 → 1M

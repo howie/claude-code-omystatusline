@@ -64,6 +64,8 @@ func TestDetectAutocompactCompactBoundary(t *testing.T) {
 		{Parsed: map[string]interface{}{"type": "system", "subtype": "compact_boundary"}},
 		{Parsed: map[string]interface{}{"type": "user", "isCompactSummary": true}},
 		{Parsed: map[string]interface{}{"type": "system", "subtype": "other"}},
+		// 只有 type "system" 的 compact_boundary 才算壓縮事件。
+		{Parsed: map[string]interface{}{"type": "user", "subtype": "compact_boundary"}},
 	}
 	result := DetectAutocompact(lines)
 	if !result.Detected || result.Count != 1 {

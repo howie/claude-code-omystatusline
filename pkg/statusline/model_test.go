@@ -217,6 +217,12 @@ func TestInputDecimalContextPercentage(t *testing.T) {
 	if err := json.Unmarshal([]byte(raw), &in); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}
+	if got := in.ContextWindow.UsedPercentage; got != 8.5 {
+		t.Errorf("UsedPercentage = %v, want 8.5", got)
+	}
+	if got := in.ContextWindow.RemainingPercentage; got != 91.5 {
+		t.Errorf("RemainingPercentage = %v, want 91.5", got)
+	}
 }
 
 // pr.kind 必須解析進 PR.Kind，否則 GitLab merge request 會被顯示成 PR。
