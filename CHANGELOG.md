@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-11-30
+
+> 版號跳過 2.x：本檔下方的 2.0.0（2026-03-08）與 2.1.0（2026-03-25）從未打 tag 發布，
+> 為避免重複與倒退，移除語音提醒這個 breaking change 以 3.0.0 發布。
+
 ### Removed
 
 - remove the voice-reminder audio-notification plugin (`cmd/voice-reminder`, `pkg/voicereminder`,
